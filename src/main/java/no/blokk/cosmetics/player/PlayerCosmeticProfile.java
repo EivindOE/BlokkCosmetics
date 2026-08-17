@@ -15,14 +15,19 @@ import no.blokk.cosmetics.storage.StoredProfile;
  * kun skriver når noe faktisk er endret — uten det ville hver quit gitt en
  * unødig spørring.
  *
- * <p>Bukkit-fri og kun ment for hovedtråden.
+ * <p>Bukkit-fri. All mutasjon skjer på hovedtråden — {@link ProfileManager}
+ * hopper tilbake dit før den rører en profil fra en asynkron jobb. Unntaket er
+ * {@code skitten}, som asynkron lasting leser for å avgjøre om et valg spilleren
+ * rakk å gjøre skal vinne over den lastede raden. Feltet er derfor {@code
+ * volatile}: uten det kunne lastetråden lest en foreldet {@code false} og
+ * erstattet en profil spilleren nettopp hadde endret.
  */
 public final class PlayerCosmeticProfile {
 
     private final UUID uuid;
     private final Map<CosmeticType, String> valg = new EnumMap<>(CosmeticType.class);
     private boolean skjulAndre;
-    private boolean skitten;
+    private volatile boolean skitten;
 
     public PlayerCosmeticProfile(UUID uuid) {
         this.uuid = uuid;

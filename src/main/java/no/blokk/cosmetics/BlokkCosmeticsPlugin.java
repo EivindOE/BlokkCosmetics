@@ -62,7 +62,8 @@ public final class BlokkCosmeticsPlugin extends JavaPlugin {
             return;
         }
 
-        profiler = new ProfileManager(this, lagring, getLogger());
+        profiler = new ProfileManager(lagring, getLogger(), this::asynkront, this::paaHovedtraad,
+                uuid -> Bukkit.getPlayer(uuid) != null);
         vanish = new VanishService(getLogger());
 
         if (!byggInnmat()) {
@@ -174,6 +175,22 @@ public final class BlokkCosmeticsPlugin extends JavaPlugin {
             opplaasing.avregistrerPermissions();
             opplaasing = null;
         }
+    }
+
+    private void asynkront(Runnable oppgave) {
+        Bukkit.getScheduler().runTaskAsynchronously(this, oppgave);
+    }
+
+    /**
+     * Kjører på hovedtråden. Er vi der allerede — eller er pluginen på vei ned,
+     * der scheduleren avviser nye oppgaver — kjøres jobben direkte.
+     */
+    private void paaHovedtraad(Runnable oppgave) {
+        if (Bukkit.isPrimaryThread() || !isEnabled()) {
+            oppgave.run();
+            return;
+        }
+        Bukkit.getScheduler().runTask(this, oppgave);
     }
 
     public CosmeticRegistry register() {
