@@ -58,6 +58,11 @@ public final class VanishService {
      * Er spilleren skjult? Faller tilbake på {@code vanished}-metadataen, som
      * PremiumVanish, SuperVanish og EssentialsX alle setter.
      */
+    // Metadata-systemet er utfaset i Paper, men "vanished"-nøkkelen er den
+    // eneste konvensjonen vanish-plugins deler. Vi leser den, vi skriver den
+    // ikke, og et bytte til PersistentDataContainer ville ikke hjulpet siden
+    // ingen av dem skriver dit.
+    @SuppressWarnings("deprecation")
     public boolean erSkjult(Player spiller) {
         if (erUsynlig != null) {
             try {

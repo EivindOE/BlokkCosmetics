@@ -168,6 +168,12 @@ public final class AmbientTask implements Runnable {
                 : config.ytelse().maksPunkterPerEffekt();
     }
 
+    // isOnGround() er klient-styrt og kan spoofes, men konsekvensen er
+    // kosmetisk: en jukser sine fotspor ser litt feil ut. Alternativet -
+    // et blokkoppslag under spilleren hver tick for hver gående spiller -
+    // koster mer enn det er verdt, og bommer uansett på plater, trapper og
+    // vann. Kosmetisk unøyaktighet er en akseptabel pris her.
+    @SuppressWarnings("deprecation")
     private boolean harBevegetSeg(Player spiller, Location forrige, Location naa) {
         if (forrige == null || !forrige.getWorld().equals(naa.getWorld())) {
             // Første render eller verdensbytte: ingen meningsfull forrige posisjon.

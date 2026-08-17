@@ -63,7 +63,9 @@ public final class CombatListener implements Listener {
         if (!config.verdenTillatt(offer.getWorld().getName())) {
             return;
         }
-        if (!treffCooldown.proevBruk(angriper.getUniqueId())) {
+
+        // Billig tidlig avvisning: ved høy CPS slipper vi resten av kjeden.
+        if (treffCooldown.erAktiv(angriper.getUniqueId())) {
             return;
         }
 
@@ -75,6 +77,10 @@ public final class CombatListener implements Listener {
         if (effekt == null || !opplaasing.harLaastOpp(angriper, effekt)) {
             return;
         }
+
+        // Arm først når effekten faktisk spilles, slik at en spiller uten
+        // treffeffekt ikke bruker opp vinduet for et senere valg.
+        treffCooldown.forny(angriper.getUniqueId());
 
         // Brystposisjon framfor føttene: det er der treffet oppleves.
         Location origo = offer.getLocation().clone().add(0.0, 1.0, 0.0);
