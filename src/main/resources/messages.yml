@@ -1,0 +1,52 @@
+prefix: "<gradient:#39FF14:#1a8f00><bold>BLOKK</bold></gradient> <dark_gray>»</dark_gray> "
+
+rarity:
+  VANLIG:
+    navn: "Vanlig"
+    farge: "<gray>"
+  SJELDEN:
+    navn: "Sjelden"
+    farge: "<aqua>"
+  EPISK:
+    navn: "Episk"
+    farge: "<light_purple>"
+  LEGENDARISK:
+    navn: "Legendarisk"
+    farge: "<gold>"
+
+gui:
+  hovedmeny-tittel: "<dark_gray>Kosmetikk"
+  kategori-tittel-ambient: "<dark_gray>Partikler"
+  kategori-tittel-hit: "<dark_gray>Treffeffekt"
+  kategori-tittel-death: "<dark_gray>Dødseffekt"
+
+  knapp-partikler: "<green><bold>Partikler"
+  knapp-partikler-info: "<gray>Effekten rundt deg til vanlig"
+  knapp-treff: "<red><bold>Treffeffekt"
+  knapp-treff-info: "<gray>Vises når du treffer en spiller"
+  knapp-doed: "<dark_purple><bold>Dødseffekt"
+  knapp-doed-info: "<gray>Vises der du dreper en spiller"
+
+  sjeldenhet: "<gray>Sjeldenhet: <rarity>"
+  laast-opp: "<green>✓ Låst opp <dark_gray>— <gray>klikk for å velge"
+  valgt: "<green>✓ Valgt"
+  ikke-laast-opp: "<red>✖ Ikke låst opp"
+  ikke-laast-opp-hint: "<dark_gray>Fås fra Kosmetikkkista"
+
+  fjern-valg: "<red>Fjern valg"
+  tilbake: "<gray>Tilbake"
+  forrige-side: "<gray>Forrige side"
+  neste-side: "<gray>Neste side"
+
+kommando:
+  kun-spillere: "<prefix><red>Denne kommandoen kan bare brukes av spillere."
+  valgt: "<prefix><gray>Du valgte <kosmetikk><gray>."
+  fjernet: "<prefix><gray>Valget ble fjernet."
+  mangler-tilgang: "<prefix><red>Du har ikke låst opp denne kosmetikken."
+  skjul-paa: "<prefix><gray>Du ser ikke lenger andres kosmetikk."
+  skjul-av: "<prefix><gray>Du ser andres kosmetikk igjen."
+  reload-ok: "<prefix><green>Lastet inn <antall> kosmetikker."
+  reload-feil: "<prefix><red>Innlasting feilet. Se konsollen for detaljer."
+  ukjent-kosmetikk: "<prefix><red>Fant ingen kosmetikk med id <white><id><red>."
+  satt: "<prefix><gray>Satte <kosmetikk><gray> for <white><spiller><gray>."
+  toemt: "<prefix><gray>Fjernet all kosmetikk for <white><spiller><gray>."

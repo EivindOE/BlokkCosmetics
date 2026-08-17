@@ -1,0 +1,387 @@
+# Kosmetikkatalogen.
+#
+# Alt her er data. En ny kosmetikk krever ingen kodeendring, kun en ny
+# oppforing. En oppforing med feil hoppes over og logges; resten lastes.
+#
+# Permission for en kosmetikk er: blokkcosmetics.cosmetic.<id>
+
+ambient:
+
+  # --- Vanlig ---
+  flamme_sirkel:
+    navn: "<gold>Flammesirkel"
+    rarity: VANLIG
+    ikon: BLAZE_POWDER
+    monster: SIRKEL
+    punkter: 6
+    partikkel: { particle: FLAME, speed: 0.0 }
+
+  soul_sirkel:
+    navn: "<aqua>Soulsirkel"
+    rarity: VANLIG
+    ikon: SOUL_SAND
+    monster: SIRKEL
+    punkter: 6
+    partikkel: { particle: SOUL_FIRE_FLAME, speed: 0.0 }
+
+  frost_sirkel:
+    navn: "<blue>Frostsirkel"
+    rarity: VANLIG
+    ikon: ICE
+    monster: SIRKEL
+    punkter: 6
+    partikkel: { particle: SNOWFLAKE, speed: 0.0 }
+
+  hjerter_orbit:
+    navn: "<red>Hjerteorbit"
+    rarity: VANLIG
+    ikon: POPPY
+    monster: ORBIT
+    punkter: 3
+    partikkel: { particle: HEART }
+
+  lava_fotspor:
+    navn: "<dark_red>Lavafotspor"
+    rarity: VANLIG
+    ikon: LAVA_BUCKET
+    monster: FOTSPOR
+    punkter: 2
+    partikkel: { particle: LAVA }
+
+  roeyk_fotspor:
+    navn: "<gray>Røykfotspor"
+    rarity: VANLIG
+    ikon: CAMPFIRE
+    monster: FOTSPOR
+    punkter: 2
+    partikkel: { particle: CAMPFIRE_COSY_SMOKE, speed: 0.01 }
+
+  # --- Sjelden ---
+  flamme_spiral:
+    navn: "<gold>Flammespiral"
+    rarity: SJELDEN
+    ikon: FIRE_CHARGE
+    monster: SPIRAL
+    punkter: 6
+    partikkel: { particle: FLAME, speed: 0.0 }
+
+  soul_spiral:
+    navn: "<aqua>Soulspiral"
+    rarity: SJELDEN
+    ikon: SOUL_LANTERN
+    monster: SPIRAL
+    punkter: 6
+    partikkel: { particle: SOUL_FIRE_FLAME, speed: 0.0 }
+
+  smaragd_spiral:
+    navn: "<green>Smaragdspiral"
+    rarity: SJELDEN
+    ikon: EMERALD
+    monster: SPIRAL
+    punkter: 6
+    partikkel: { particle: DUST, color: "#39FF14", size: 0.8 }
+
+  smaragd_puls:
+    navn: "<green>Smaragdpuls"
+    rarity: SJELDEN
+    ikon: EMERALD_BLOCK
+    monster: PULS
+    punkter: 8
+    partikkel: { particle: DUST, color: "#39FF14", size: 0.7 }
+
+  hjerter_puls:
+    navn: "<red>Hjertepuls"
+    rarity: SJELDEN
+    ikon: RED_DYE
+    monster: PULS
+    punkter: 6
+    partikkel: { particle: DUST, color: "#FF3B6B", size: 0.9 }
+
+  lava_sirkel:
+    navn: "<dark_red>Lavasirkel"
+    rarity: SJELDEN
+    ikon: MAGMA_BLOCK
+    monster: SIRKEL
+    punkter: 6
+    partikkel: { particle: LAVA }
+
+  elektrisk_puls:
+    navn: "<yellow>Elektrisk puls"
+    rarity: SJELDEN
+    ikon: LIGHTNING_ROD
+    monster: PULS
+    punkter: 8
+    partikkel: { particle: ELECTRIC_SPARK }
+
+  # --- Episk ---
+  soul_orbit:
+    navn: "<aqua>Soulorbit"
+    rarity: EPISK
+    ikon: SOUL_TORCH
+    monster: ORBIT
+    punkter: 3
+    partikkel: { particle: SOUL }
+
+  smaragd_orbit:
+    navn: "<green>Smaragdorbit"
+    rarity: EPISK
+    ikon: EMERALD
+    monster: ORBIT
+    punkter: 3
+    partikkel: { particle: DUST, color: "#39FF14", size: 1.0 }
+
+  elektrisk_orbit:
+    navn: "<yellow>Elektrisk orbit"
+    rarity: EPISK
+    ikon: COPPER_INGOT
+    monster: ORBIT
+    punkter: 3
+    partikkel: { particle: ELECTRIC_SPARK }
+
+  stjerner_orbit:
+    navn: "<white>Stjerneorbit"
+    rarity: EPISK
+    ikon: NETHER_STAR
+    monster: ORBIT
+    punkter: 3
+    partikkel: { particle: END_ROD, speed: 0.0 }
+
+  void_spiral:
+    navn: "<dark_purple>Voidspiral"
+    rarity: EPISK
+    ikon: ENDER_PEARL
+    monster: SPIRAL
+    punkter: 6
+    partikkel: { particle: PORTAL, speed: 0.0 }
+
+  kirsebaer_spiral:
+    navn: "<light_purple>Kirsebærspiral"
+    rarity: EPISK
+    ikon: CHERRY_SAPLING
+    monster: SPIRAL
+    punkter: 6
+    partikkel: { particle: CHERRY_LEAVES }
+
+  frost_helix:
+    navn: "<blue>Frosthelix"
+    rarity: EPISK
+    ikon: BLUE_ICE
+    monster: HELIX
+    punkter: 8
+    partikkel: { particle: SNOWFLAKE, speed: 0.0 }
+
+  # --- Legendarisk ---
+  void_helix:
+    navn: "<dark_purple>Voidhelix"
+    rarity: LEGENDARISK
+    ikon: END_CRYSTAL
+    monster: HELIX
+    punkter: 8
+    partikkel: { particle: DUST, color: "#8B00FF", size: 0.9 }
+
+  stjerner_helix:
+    navn: "<white>Stjernehelix"
+    rarity: LEGENDARISK
+    ikon: NETHER_STAR
+    monster: HELIX
+    punkter: 8
+    partikkel: { particle: END_ROD, speed: 0.0 }
+
+  regnbue_helix:
+    navn: "<rainbow>Regnbuehelix"
+    rarity: LEGENDARISK
+    ikon: BEACON
+    monster: HELIX
+    punkter: 8
+    partikkel: { particle: DUST, color: "rainbow", size: 0.9 }
+
+  regnbue_spiral:
+    navn: "<rainbow>Regnbuespiral"
+    rarity: LEGENDARISK
+    ikon: GLOW_INK_SAC
+    monster: SPIRAL
+    punkter: 6
+    partikkel: { particle: DUST, color: "rainbow", size: 0.8 }
+
+hit:
+
+  hit_blod:
+    navn: "<dark_red>Blod"
+    rarity: VANLIG
+    ikon: REDSTONE
+    form: PUNKT
+    antall: 10
+    radius: 0.5
+    partikkel: { particle: DUST, color: "#8B0000", size: 1.0 }
+
+  hit_kritisk:
+    navn: "<yellow>Kritisk"
+    rarity: VANLIG
+    ikon: IRON_SWORD
+    form: PUNKT
+    antall: 10
+    radius: 0.5
+    partikkel: { particle: CRIT }
+
+  hit_flamme:
+    navn: "<gold>Flamme"
+    rarity: VANLIG
+    ikon: BLAZE_ROD
+    form: PUNKT
+    antall: 10
+    radius: 0.5
+    partikkel: { particle: FLAME, speed: 0.02 }
+
+  hit_smaragd:
+    navn: "<green>Smaragd"
+    rarity: SJELDEN
+    ikon: EMERALD
+    form: PUNKT
+    antall: 12
+    radius: 0.5
+    partikkel: { particle: DUST, color: "#39FF14", size: 1.0 }
+
+  hit_soul:
+    navn: "<aqua>Soul"
+    rarity: SJELDEN
+    ikon: SOUL_SAND
+    form: PUNKT
+    antall: 12
+    radius: 0.5
+    partikkel: { particle: SOUL }
+
+  hit_void:
+    navn: "<dark_purple>Void"
+    rarity: EPISK
+    ikon: ENDER_EYE
+    form: RING
+    antall: 12
+    radius: 0.6
+    partikkel: { particle: PORTAL, speed: 0.0 }
+
+  hit_lyn:
+    navn: "<yellow>Lyn"
+    rarity: EPISK
+    ikon: LIGHTNING_ROD
+    form: SOEYLE
+    antall: 12
+    radius: 0.4
+    partikkel: { particle: ELECTRIC_SPARK }
+
+death:
+
+  death_eksplosjon:
+    navn: "<gray>Eksplosjon"
+    rarity: VANLIG
+    ikon: TNT
+    form: KULE
+    antall: 30
+    radius: 1.2
+    lyd: entity.generic.explode
+    partikkel: { particle: EXPLOSION }
+
+  death_roeyk:
+    navn: "<gray>Røyk"
+    rarity: VANLIG
+    ikon: CAMPFIRE
+    form: KULE
+    antall: 30
+    radius: 1.2
+    partikkel: { particle: LARGE_SMOKE, speed: 0.02 }
+
+  death_hjerter:
+    navn: "<red>Hjerter"
+    rarity: VANLIG
+    ikon: POPPY
+    form: RING
+    antall: 24
+    radius: 1.2
+    partikkel: { particle: HEART }
+
+  death_smaragd:
+    navn: "<green>Smaragd"
+    rarity: SJELDEN
+    ikon: EMERALD_BLOCK
+    form: KULE
+    antall: 35
+    radius: 1.4
+    partikkel: { particle: DUST, color: "#39FF14", size: 1.2 }
+
+  death_frost:
+    navn: "<blue>Frost"
+    rarity: SJELDEN
+    ikon: BLUE_ICE
+    form: RING
+    antall: 30
+    radius: 1.5
+    lyd: block.glass.break
+    partikkel: { particle: SNOWFLAKE, speed: 0.0 }
+
+  death_soul:
+    navn: "<aqua>Soul"
+    rarity: SJELDEN
+    ikon: SOUL_LANTERN
+    form: SOEYLE
+    antall: 30
+    radius: 0.8
+    lyd: particle.soul_escape
+    partikkel: { particle: SOUL }
+
+  death_stjerner:
+    navn: "<white>Stjerner"
+    rarity: SJELDEN
+    ikon: NETHER_STAR
+    form: KULE
+    antall: 35
+    radius: 1.4
+    partikkel: { particle: END_ROD, speed: 0.0 }
+
+  death_lyn:
+    navn: "<yellow>Lyn"
+    rarity: EPISK
+    ikon: LIGHTNING_ROD
+    form: SOEYLE
+    antall: 40
+    radius: 0.9
+    lyd: entity.lightning_bolt.thunder
+    partikkel: { particle: ELECTRIC_SPARK }
+
+  death_inferno:
+    navn: "<gold>Inferno"
+    rarity: EPISK
+    ikon: FIRE_CHARGE
+    form: SOEYLE
+    antall: 45
+    radius: 1.0
+    lyd: item.firecharge.use
+    partikkel: { particle: FLAME, speed: 0.03 }
+
+  death_void:
+    navn: "<dark_purple>Void"
+    rarity: EPISK
+    ikon: END_CRYSTAL
+    form: KULE
+    antall: 45
+    radius: 1.6
+    lyd: block.portal.travel
+    partikkel: { particle: PORTAL, speed: 0.0 }
+
+  death_totem:
+    navn: "<yellow>Totem"
+    rarity: LEGENDARISK
+    ikon: TOTEM_OF_UNDYING
+    form: SOEYLE
+    antall: 50
+    radius: 1.0
+    lyd: item.totem.use
+    partikkel: { particle: TOTEM_OF_UNDYING }
+
+  death_blodmaane:
+    navn: "<dark_red>Blodmåne"
+    rarity: LEGENDARISK
+    ikon: REDSTONE_BLOCK
+    form: KULE
+    antall: 50
+    radius: 1.6
+    lyd: entity.wither.spawn
+    partikkel: { particle: DUST, color: "#8B0000", size: 1.4 }
