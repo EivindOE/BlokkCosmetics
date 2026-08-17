@@ -14,9 +14,9 @@ import no.blokk.cosmetics.config.PluginConfig;
 import no.blokk.cosmetics.effect.AmbientEffect;
 import no.blokk.cosmetics.effect.CosmeticRegistry;
 import no.blokk.cosmetics.effect.Pattern;
+import no.blokk.cosmetics.player.KatalogRydder;
 import no.blokk.cosmetics.player.PlayerCosmeticProfile;
 import no.blokk.cosmetics.player.ProfileManager;
-import no.blokk.cosmetics.player.UnlockService;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -43,7 +43,7 @@ public final class AmbientTask implements Runnable {
     private final PluginConfig config;
     private final CosmeticRegistry register;
     private final ProfileManager profiler;
-    private final UnlockService opplaasing;
+    private final KatalogRydder rydder;
     private final ViewerResolver seere;
     private final ParticleBudget budsjett;
     private final CooldownTracker combatTag;
@@ -55,14 +55,14 @@ public final class AmbientTask implements Runnable {
     private boolean harLoggetFeil;
 
     public AmbientTask(Plugin plugin, PluginConfig config, CosmeticRegistry register,
-                       ProfileManager profiler, UnlockService opplaasing,
+                       ProfileManager profiler, KatalogRydder rydder,
                        ViewerResolver seere, ParticleBudget budsjett,
                        CooldownTracker combatTag, Logger logg) {
         this.plugin = plugin;
         this.config = config;
         this.register = register;
         this.profiler = profiler;
-        this.opplaasing = opplaasing;
+        this.rydder = rydder;
         this.seere = seere;
         this.budsjett = budsjett;
         this.combatTag = combatTag;
@@ -112,6 +112,13 @@ public final class AmbientTask implements Runnable {
 
     private void tegnFor(Player spiller, boolean skalRevalidere) {
         PlayerCosmeticProfile profil = profiler.hent(spiller.getUniqueId());
+
+        // Revalidering gjelder alle tre kategoriene: et låst valg som bare ligger
+        // i databasen viser seg fortsatt som «✓ Valgt» i menyen.
+        if (skalRevalidere && rydder.ryddManglendeTilgang(spiller, profil)) {
+            profiler.lagre(spiller.getUniqueId());
+        }
+
         String id = profil.valg(CosmeticType.AMBIENT).orElse(null);
         if (id == null) {
             return;
@@ -119,15 +126,10 @@ public final class AmbientTask implements Runnable {
 
         CosmeticEffect effekt = register.finn(id).orElse(null);
         if (effekt == null) {
-            // Kosmetikken er fjernet fra katalogen siden valget ble gjort.
-            profil.fjern(CosmeticType.AMBIENT);
-            profiler.lagre(spiller.getUniqueId());
-            return;
-        }
-
-        if (skalRevalidere && !opplaasing.harLaastOpp(spiller, effekt)) {
-            profil.fjern(CosmeticType.AMBIENT);
-            profiler.lagre(spiller.getUniqueId());
+            // Ukjent id betyr «ikke tegn», og ingenting mer. Katalogen har lov til
+            // å være delvis lastet, og en render-løkke skal aldri skrive et valg
+            // bort på grunn av en skrivefeil operatøren kan rette om et halvminutt.
+            // Døde valg ryddes ved lasting, der vi vet om katalogen er til å stole på.
             return;
         }
 
@@ -137,12 +139,15 @@ public final class AmbientTask implements Runnable {
         }
 
         Location naa = spiller.getLocation();
-        Location forrige = sisteSted.put(spiller.getUniqueId(), naa.clone());
+        boolean fotspor = effekt instanceof AmbientEffect ambient
+                && ambient.moenster() == Pattern.FOTSPOR;
 
-        if (effekt instanceof AmbientEffect ambient
-                && ambient.moenster() == Pattern.FOTSPOR
-                && !harBevegetSeg(spiller, forrige, naa)) {
-            return;
+        if (fotspor) {
+            // Kun fotspor leser forrige posisjon, så kun de betaler for kloningen.
+            Location forrige = sisteSted.put(spiller.getUniqueId(), naa.clone());
+            if (!harBevegetSeg(spiller, forrige, naa)) {
+                return;
+            }
         }
 
         double intensitet = combatTag.erAktiv(spiller.getUniqueId())

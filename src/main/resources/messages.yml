@@ -43,6 +43,8 @@ kommando:
   valgt: "<prefix><gray>Du valgte <kosmetikk><gray>."
   fjernet: "<prefix><gray>Valget ble fjernet."
   mangler-tilgang: "<prefix><red>Du har ikke låst opp denne kosmetikken."
+  mistet-tilgang: "<prefix><red>Du har ikke lenger tilgang til <kosmetikk><red>, så valget ble fjernet."
+  maal-mangler-tilgang: "<prefix><red><spiller> har ikke låst opp <kosmetikk><red>."
   skjul-paa: "<prefix><gray>Du ser ikke lenger andres kosmetikk."
   skjul-av: "<prefix><gray>Du ser andres kosmetikk igjen."
   reload-ok: "<prefix><green>Lastet inn <antall> kosmetikker."

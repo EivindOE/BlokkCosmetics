@@ -120,6 +120,15 @@ public final class CosmeticsCommand {
             return 0;
         }
 
+        // Ingen omgåelse av opplåsningen: revalideringen ville uansett strippet
+        // valget av igjen innen fem sekunder, så en bypass her hjelper ingen.
+        if (!plugin.opplaasing().harLaastOpp(maal, effekt)) {
+            plugin.meldinger().send(ctx.getSource().getSender(), "kommando.maal-mangler-tilgang",
+                    Messages.plassholder("spiller", maal.getName()),
+                    Messages.plassholder("kosmetikk", effekt.visningsnavn()));
+            return 0;
+        }
+
         plugin.profiler().hent(maal.getUniqueId()).velg(effekt.type(), effekt.id());
         plugin.profiler().lagre(maal.getUniqueId());
         plugin.meldinger().send(ctx.getSource().getSender(), "kommando.satt",

@@ -1,6 +1,7 @@
 package no.blokk.cosmetics;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
@@ -19,6 +20,7 @@ import no.blokk.cosmetics.gui.MainMenu;
 import no.blokk.cosmetics.listener.CombatListener;
 import no.blokk.cosmetics.listener.ConnectionListener;
 import no.blokk.cosmetics.listener.DeathListener;
+import no.blokk.cosmetics.player.KatalogRydder;
 import no.blokk.cosmetics.player.ProfileManager;
 import no.blokk.cosmetics.player.UnlockService;
 import no.blokk.cosmetics.render.AmbientTask;
@@ -28,6 +30,7 @@ import no.blokk.cosmetics.render.ViewerResolver;
 import no.blokk.cosmetics.storage.Storage;
 import no.blokk.cosmetics.storage.StorageFactory;
 import org.bukkit.Bukkit;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.event.HandlerList;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -114,11 +117,23 @@ public final class BlokkCosmeticsPlugin extends JavaPlugin {
         meldinger = Messages.last(this);
 
         File katalogfil = new File(getDataFolder(), "cosmetics.yml");
-        CosmeticLoader.Resultat lastet =
-                CosmeticLoader.last(YamlConfiguration.loadConfiguration(katalogfil));
+        YamlConfiguration katalog = new YamlConfiguration();
+        boolean katalogPaalitelig = true;
+        try {
+            katalog.load(katalogfil);
+        } catch (IOException | InvalidConfigurationException e) {
+            // Hele fila er ubrukelig. Registeret blir tomt, men ingen valg ryddes:
+            // et tomt register er ikke det samme som at kosmetikken er borte.
+            getLogger().log(Level.WARNING, "cosmetics.yml kunne ikke leses. "
+                    + "Ingen kosmetikk lastes, og ingen spillervalg røres.", e);
+            katalogPaalitelig = false;
+        }
+
+        CosmeticLoader.Resultat lastet = CosmeticLoader.last(katalog);
 
         for (String feil : lastet.feil()) {
             getLogger().warning("cosmetics.yml: " + feil);
+            katalogPaalitelig = false;
         }
 
         List<CosmeticEffect> effekter = new ArrayList<>();
@@ -128,12 +143,18 @@ public final class BlokkCosmeticsPlugin extends JavaPlugin {
             } catch (IllegalArgumentException e) {
                 // Én dårlig oppføring skal aldri velte de andre 42.
                 getLogger().warning("cosmetics.yml: '" + d.id() + "': " + e.getMessage());
+                katalogPaalitelig = false;
             }
         }
 
         register = new CosmeticRegistry(effekter);
         opplaasing = new UnlockService(register);
         opplaasing.registrerPermissions();
+
+        // Kun en katalog uten en eneste feil har lov til å rydde bort spillervalg.
+        KatalogRydder rydder =
+                new KatalogRydder(register, opplaasing, meldinger, katalogPaalitelig);
+        profiler.settRydder(rydder);
 
         ViewerResolver seere = new ViewerResolver(profiler, vanish);
         ParticleBudget budsjett = new ParticleBudget(
@@ -157,7 +178,7 @@ public final class BlokkCosmeticsPlugin extends JavaPlugin {
         sjef.registerEvents(new GuiListener(register, profiler, opplaasing,
                 meldinger, hovedmeny, kategorimeny), this);
 
-        ambientTask = new AmbientTask(this, config, register, profiler, opplaasing,
+        ambientTask = new AmbientTask(this, config, register, profiler, rydder,
                 seere, budsjett, combatTag, getLogger());
         ambientTask.start();
 
@@ -170,6 +191,10 @@ public final class BlokkCosmeticsPlugin extends JavaPlugin {
             ambientTask = null;
         }
         HandlerList.unregisterAll(this);
+        if (profiler != null) {
+            // Rydderen validerer mot en katalog som nå er på vei ut.
+            profiler.settRydder(null);
+        }
         if (opplaasing != null) {
             // Uten dette henger permissions for slettede id-er igjen.
             opplaasing.avregistrerPermissions();
@@ -195,6 +220,10 @@ public final class BlokkCosmeticsPlugin extends JavaPlugin {
 
     public CosmeticRegistry register() {
         return register;
+    }
+
+    public UnlockService opplaasing() {
+        return opplaasing;
     }
 
     public ProfileManager profiler() {
