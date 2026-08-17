@@ -1,7 +1,12 @@
 package no.blokk.cosmetics.effect;
 
+import java.util.HexFormat;
+
 /** Fargeberegning uten Bukkit-typer, slik at den kan enhetstestes. */
 public final class ColorUtil {
+
+    private static final long FASE_SKALA = 1_000_000L;
+    private static final long FULL_SIRKEL = Math.round(Math.TAU * FASE_SKALA);
 
     private ColorUtil() {
     }
@@ -21,8 +26,8 @@ public final class ColorUtil {
                     "farge må være seks hex-siffer, fikk '" + hex + "'");
         }
         try {
-            return Integer.parseInt(reint, 16);
-        } catch (NumberFormatException e) {
+            return HexFormat.fromHexDigits(reint);
+        } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("ugyldig hex-farge '" + hex + "'", e);
         }
     }
@@ -34,8 +39,8 @@ public final class ColorUtil {
      * @param fase vinkel i radianer; tåler negative verdier og verdier over 2π
      */
     public static int regnbue(double fase) {
-        double andel = Math.floorMod((long) Math.round(fase * 1_000_000L),
-                (long) Math.round(Math.TAU * 1_000_000L)) / (Math.TAU * 1_000_000.0);
+        double andel = Math.floorMod((long) Math.round(fase * FASE_SKALA),
+                FULL_SIRKEL) / (Math.TAU * FASE_SKALA);
         return fraHsv(andel);
     }
 

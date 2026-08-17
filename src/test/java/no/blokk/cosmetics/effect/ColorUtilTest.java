@@ -74,4 +74,15 @@ class ColorUtilTest {
         int farge = ColorUtil.regnbue(-1.0);
         assertTrue(farge >= 0 && farge <= 0xFFFFFF, "fargen skal være innenfor RGB");
     }
+
+    @Test
+    void avviserNegativtFortegn() {
+        // Seks tegn, men Integer.parseInt ville godtatt fortegnet og gitt et negativt tall.
+        assertThrows(IllegalArgumentException.class, () -> ColorUtil.fraHex("-FFFFF"));
+    }
+
+    @Test
+    void avviserPositivtFortegn() {
+        assertThrows(IllegalArgumentException.class, () -> ColorUtil.fraHex("+3456A"));
+    }
 }
