@@ -34,6 +34,9 @@ tasks.test {
 
 tasks.shadowJar {
     archiveClassifier.set("")
+    // Uten dette dropper copy-tasken den andre META-INF/services/java.sql.Driver-filen
+    // før mergeServiceFiles() rekker å slå dem sammen, og MySQL-driveren forsvinner.
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
     // Relokering hindrer kollisjon med andre plugins som shader de samme bibliotekene.
     relocate("com.zaxxer.hikari", "no.blokk.cosmetics.lib.hikari")
     relocate("org.sqlite", "no.blokk.cosmetics.lib.sqlite")
