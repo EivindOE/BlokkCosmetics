@@ -311,4 +311,174 @@ class CosmeticLoaderTest {
                 UnsupportedOperationException.class,
                 () -> d.add(null));
     }
+
+    @Test
+    void punkterSomTekstGirFeil() {
+        CosmeticLoader.Resultat r = last("""
+                ambient:
+                  x:
+                    navn: "X"
+                    rarity: VANLIG
+                    ikon: STONE
+                    monster: SIRKEL
+                    punkter: seks
+                    partikkel:
+                      particle: FLAME
+                """);
+        assertTrue(r.definisjoner().isEmpty());
+        assertEquals(1, r.feil().size());
+        String feil = r.feil().getFirst();
+        assertTrue(feil.contains("punkter"), "må navngi feltet: " + feil);
+        assertTrue(feil.contains("seks"), "må vise den ugyldige verdien: " + feil);
+    }
+
+    @Test
+    void radiusSomTekstGirFeil() {
+        CosmeticLoader.Resultat r = last("""
+                death:
+                  x:
+                    navn: "X"
+                    rarity: VANLIG
+                    ikon: STONE
+                    form: KULE
+                    radius: mye
+                    partikkel:
+                      particle: FLAME
+                """);
+        assertTrue(r.definisjoner().isEmpty());
+        assertEquals(1, r.feil().size());
+        String feil = r.feil().getFirst();
+        assertTrue(feil.contains("radius"), "må navngi feltet: " + feil);
+        assertTrue(feil.contains("mye"), "må vise den ugyldige verdien: " + feil);
+    }
+
+    @Test
+    void speedSomTekstGirFeil() {
+        CosmeticLoader.Resultat r = last("""
+                ambient:
+                  x:
+                    navn: "X"
+                    rarity: VANLIG
+                    ikon: STONE
+                    monster: SIRKEL
+                    partikkel:
+                      particle: FLAME
+                      speed: fort
+                """);
+        assertTrue(r.definisjoner().isEmpty());
+        assertEquals(1, r.feil().size());
+        String feil = r.feil().getFirst();
+        assertTrue(feil.contains("speed"), "må navngi feltet: " + feil);
+        assertTrue(feil.contains("fort"), "må vise den ugyldige verdien: " + feil);
+    }
+
+    @Test
+    void offsetMedUgyldigElementGirFeil() {
+        CosmeticLoader.Resultat r = last("""
+                ambient:
+                  x:
+                    navn: "X"
+                    rarity: VANLIG
+                    ikon: STONE
+                    monster: SIRKEL
+                    partikkel:
+                      particle: FLAME
+                      offset: [oops, 1, 2]
+                """);
+        assertTrue(r.definisjoner().isEmpty());
+        assertEquals(1, r.feil().size());
+        String feil = r.feil().getFirst();
+        assertTrue(feil.contains("offset"), "må navngi feltet: " + feil);
+    }
+
+    @Test
+    void offsetMedFeilAntallElementerGirFeil() {
+        CosmeticLoader.Resultat r = last("""
+                ambient:
+                  x:
+                    navn: "X"
+                    rarity: VANLIG
+                    ikon: STONE
+                    monster: SIRKEL
+                    partikkel:
+                      particle: FLAME
+                      offset: [1, 2]
+                """);
+        assertTrue(r.definisjoner().isEmpty());
+        assertEquals(1, r.feil().size());
+        String feil = r.feil().getFirst();
+        assertTrue(feil.contains("offset"), "må navngi feltet: " + feil);
+        assertTrue(feil.contains("tre"), "må forklare kravet: " + feil);
+    }
+
+    @Test
+    void seksjonSomSkalarGirFeil() {
+        CosmeticLoader.Resultat r = last("""
+                ambient: "oops"
+                hit: {}
+                death: {}
+                """);
+        assertTrue(r.definisjoner().isEmpty());
+        assertEquals(1, r.feil().size());
+        String feil = r.feil().getFirst();
+        assertTrue(feil.contains("ambient"), "må navngi seksjonen: " + feil);
+    }
+
+    @Test
+    void duplikatIdBeholderForsteForekomst() {
+        CosmeticLoader.Resultat r = last("""
+                ambient:
+                  duplikat:
+                    navn: "Ambient"
+                    rarity: VANLIG
+                    ikon: STONE
+                    monster: SIRKEL
+                    partikkel:
+                      particle: FLAME
+                hit:
+                  duplikat:
+                    navn: "Hit"
+                    rarity: VANLIG
+                    ikon: STONE
+                    form: PUNKT
+                    partikkel:
+                      particle: FLAME
+                """);
+        assertEquals(1, r.definisjoner().size());
+        EffectDefinition d = finn(r, "duplikat");
+        assertEquals(CosmeticType.AMBIENT, d.type(), "første forekomst skal beholdes");
+        assertEquals("Ambient", d.navn());
+    }
+
+    @Test
+    void maksAntallGrense() {
+        CosmeticLoader.Resultat r200 = last("""
+                ambient:
+                  grensen:
+                    navn: "Grensen"
+                    rarity: VANLIG
+                    ikon: STONE
+                    monster: SIRKEL
+                    punkter: 200
+                    partikkel:
+                      particle: FLAME
+                """);
+        assertTrue(r200.feil().isEmpty(), "200 skal være OK: " + r200.feil());
+
+        CosmeticLoader.Resultat r201 = last("""
+                ambient:
+                  over_grensen:
+                    navn: "Over"
+                    rarity: VANLIG
+                    ikon: STONE
+                    monster: SIRKEL
+                    punkter: 201
+                    partikkel:
+                      particle: FLAME
+                """);
+        assertTrue(r201.definisjoner().isEmpty(), "201 skal være avvist");
+        assertEquals(1, r201.feil().size());
+        String feil = r201.feil().getFirst();
+        assertTrue(feil.contains("200"), "må vise grensen: " + feil);
+    }
 }

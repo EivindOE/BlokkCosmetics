@@ -49,8 +49,12 @@ public final class CosmeticLoader {
     private static void lesSeksjon(ConfigurationSection rot, String navn, CosmeticType type,
                                    List<EffectDefinition> ut, List<String> feil,
                                    Set<String> sette) {
+        if (!rot.contains(navn)) {
+            return;
+        }
         ConfigurationSection seksjon = rot.getConfigurationSection(navn);
         if (seksjon == null) {
+            feil.add("'" + navn + "' er ikke en gyldig seksjon, var en skalarverdi");
             return;
         }
         for (String id : seksjon.getKeys(false)) {
@@ -103,7 +107,7 @@ public final class CosmeticLoader {
 
     private static PartikkelDefinisjon lesPartikkel(ConfigurationSection p) {
         String partikkel = paakrevdTekst(p, "particle");
-        List<Double> offset = p.getDoubleList("offset");
+        double[] offset = lesOffset(p);
         return new PartikkelDefinisjon(
                 partikkel.toUpperCase(Locale.ROOT),
                 p.getString("color"),
@@ -111,10 +115,10 @@ public final class CosmeticLoader {
                 positivtDesimal(p, "size", STANDARD_STOERRELSE),
                 p.getString("material"),
                 positivtAntall(p, "count", 1),
-                offset.size() > 0 ? offset.get(0) : 0.0,
-                offset.size() > 1 ? offset.get(1) : 0.0,
-                offset.size() > 2 ? offset.get(2) : 0.0,
-                Math.max(0.0, p.getDouble("speed", 0.0)));
+                offset[0],
+                offset[1],
+                offset[2],
+                ikkeNegativtDesimal(p, "speed", 0.0));
     }
 
     private static String paakrevdTekst(ConfigurationSection s, String noekkel) {
@@ -138,7 +142,11 @@ public final class CosmeticLoader {
         if (!s.contains(noekkel)) {
             return standard;
         }
-        int verdi = s.getInt(noekkel, standard);
+        if (!s.isInt(noekkel) && !s.isLong(noekkel)) {
+            throw new IllegalArgumentException(
+                    "'" + noekkel + "' må være et helt tall, var '" + s.get(noekkel) + "'");
+        }
+        int verdi = s.getInt(noekkel);
         if (verdi <= 0) {
             throw new IllegalArgumentException("'" + noekkel + "' må være positiv, var " + verdi);
         }
@@ -153,10 +161,51 @@ public final class CosmeticLoader {
         if (!s.contains(noekkel)) {
             return standard;
         }
-        double verdi = s.getDouble(noekkel, standard);
+        krevTall(s, noekkel);
+        double verdi = s.getDouble(noekkel);
         if (verdi <= 0.0) {
             throw new IllegalArgumentException("'" + noekkel + "' må være positiv, var " + verdi);
         }
         return verdi;
+    }
+
+    private static double ikkeNegativtDesimal(ConfigurationSection s, String noekkel, double standard) {
+        if (!s.contains(noekkel)) {
+            return standard;
+        }
+        krevTall(s, noekkel);
+        double verdi = s.getDouble(noekkel);
+        if (verdi < 0.0) {
+            throw new IllegalArgumentException("'" + noekkel + "' må være ikke-negativ, var " + verdi);
+        }
+        return verdi;
+    }
+
+    private static void krevTall(ConfigurationSection s, String noekkel) {
+        if (!s.isInt(noekkel) && !s.isDouble(noekkel) && !s.isLong(noekkel)) {
+            throw new IllegalArgumentException(
+                    "'" + noekkel + "' må være et tall, var '" + s.get(noekkel) + "'");
+        }
+    }
+
+    private static double[] lesOffset(ConfigurationSection p) {
+        if (!p.contains("offset")) {
+            return new double[]{0.0, 0.0, 0.0};
+        }
+        List<?> raa = p.getList("offset");
+        if (raa == null || raa.size() != 3) {
+            throw new IllegalArgumentException(
+                    "'offset' må ha nøyaktig tre tall, hadde "
+                            + (raa == null ? 0 : raa.size()));
+        }
+        double[] ut = new double[3];
+        for (int i = 0; i < 3; i++) {
+            if (!(raa.get(i) instanceof Number tall)) {
+                throw new IllegalArgumentException(
+                        "'offset'-element " + i + " er ikke et tall: '" + raa.get(i) + "'");
+            }
+            ut[i] = tall.doubleValue();
+        }
+        return ut;
     }
 }
