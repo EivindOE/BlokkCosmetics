@@ -30,6 +30,8 @@ Følgende er bevisst utenfor v1 og skal ikke bygges:
 - Nettverkssynk mellom flere servere (SQL-laget gjør det mulig senere)
 - NMS/ProtocolLib-avhengigheter
 
+Eneste eksterne integrasjon er PremiumVanish (§ 6.5), og den er valgfri.
+
 ## 3. Teknisk grunnlag
 
 | Valg | Verdi | Begrunnelse |
@@ -263,6 +265,29 @@ Kilden ser alltid sin egen kosmetikk. Hen holdes utenfor `max-viewers-per-effect
 og teller ikke mot taket — et tak på 8 betyr altså eieren pluss inntil 8 andre.
 Uten dette unntaket ville en spiller midt i en folkemengde miste sin egen
 kosmetikk, som er den ene personen som garantert har betalt for å se den.
+
+### 6.5 PremiumVanish
+
+Serveren kjører PremiumVanish, og det må håndteres eksplisitt. En vanish'et
+spiller er usynlig for klienten, men returneres fortsatt av `getNearbyPlayers`.
+Uten en egen sjekk ville kosmetikken deres avslørt dem — en usynlig admin med
+partikler rundt seg er ikke usynlig.
+
+Regelen er: er kilden vanish'et, filtreres seerne gjennom `VanishAPI.canSee`.
+Staff som kan se hverandre i vanish ser også hverandres kosmetikk; alle andre
+ser ingenting. Spilleren ser alltid sin egen effekt.
+
+To valg verdt å notere:
+
+- **Refleksjon framfor byggavhengighet.** PremiumVanish-API-et distribueres via
+  JitPack uten pålitelige tags, og skal ifølge dokumentasjonen aldri shades inn
+  i andre plugins. Vi slår opp metodene én gang ved oppstart i stedet.
+- **Rask sti.** `erSkjult` sjekkes én gang per effekt, ikke per seer. Er kilden
+  ikke vanish'et — altså nesten alltid — gjøres ingen filtrering i det hele tatt,
+  og integrasjonen koster ingenting i normal drift.
+
+Uten PremiumVanish installert brukes `vanished`-metadataen, som også SuperVanish
+og EssentialsX setter. Pluginen fungerer normalt uansett.
 
 ## 7. Combat-tag
 
