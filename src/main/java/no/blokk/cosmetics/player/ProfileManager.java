@@ -38,7 +38,10 @@ public final class ProfileManager {
                         .orElseGet(() -> new PlayerCosmeticProfile(uuid));
             } catch (Exception e) {
                 logg.log(Level.WARNING, "Kunne ikke laste kosmetikkprofil for " + uuid, e);
-                cache.put(uuid, new PlayerCosmeticProfile(uuid));
+                // Ikke overskriv: har render-løkka eller spilleren alt opprettet en profil,
+                // er den mer verdt enn en tom erstatning. Spilleren får en tom profil bare
+                // hvis det ikke finnes noe fra før.
+                cache.computeIfAbsent(uuid, PlayerCosmeticProfile::new);
                 return;
             }
             cache.compute(uuid, (id, eksisterende) -> {
