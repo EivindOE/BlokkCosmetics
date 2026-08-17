@@ -51,10 +51,7 @@ public final class Messages {
         MessageMerge.Resultat resultat =
                 MessageMerge.flett(tilKart(eksisterende), tilKart(standard));
 
-        YamlConfiguration flettet = new YamlConfiguration();
-        for (Map.Entry<String, Object> post : resultat.flettet().entrySet()) {
-            flettet.set(post.getKey(), post.getValue());
-        }
+        YamlConfiguration flettet = tilConfig(resultat.flettet());
 
         if (!resultat.lagtTil().isEmpty() || !fil.exists()) {
             try {
@@ -84,6 +81,28 @@ public final class Messages {
             return YamlConfiguration.loadConfiguration(leser);
         } catch (IOException e) {
             throw new IllegalStateException("kunne ikke lese standard " + FILNAVN, e);
+        }
+    }
+
+    static YamlConfiguration tilConfig(Map<String, Object> kart) {
+        YamlConfiguration cfg = new YamlConfiguration();
+        for (Map.Entry<String, Object> post : kart.entrySet()) {
+            settVerdi(cfg, post.getKey(), post.getValue());
+        }
+        return cfg;
+    }
+
+    /**
+     * Skriver en verdi inn i konfigurasjonen. Nøstede kart må gå gjennom
+     * {@code createSection}: {@code set} ville lagret kartet som et rått objekt,
+     * og da returnerer alle oppslag under nøkkelen null selv om YAML-fila på disk
+     * ser helt riktig ut.
+     */
+    private static void settVerdi(ConfigurationSection seksjon, String noekkel, Object verdi) {
+        if (verdi instanceof Map<?, ?> kart) {
+            seksjon.createSection(noekkel, kart);
+        } else {
+            seksjon.set(noekkel, verdi);
         }
     }
 
@@ -121,10 +140,33 @@ public final class Messages {
         mottaker.sendMessage(hent(noekkel, erstatninger));
     }
 
+    /**
+     * Lager en plassholdermerkelapp som re-analyserer verdien som MiniMessage.
+     *
+     * <p>Denne versjonen er egnet for verdier som er operatør-komponert eller
+     * begrenset (f.eks. Minecraft-navn som ikke kan inneholde {@code <}). En
+     * fremtidig kaller som sender virkelig spillerkontrollert fri tekst gjennom
+     * denne overladningen ville gjeninnføre en formateringsinjeksjonsvulnerabilitet.
+     *
+     * @param navn merkelappens navn
+     * @param verdi MiniMessage-syntaksen som skal analyseres ved hver bruk
+     * @return en TagResolver for denne plassholderen
+     */
     public static TagResolver plassholder(String navn, String verdi) {
         return TagResolver.resolver(navn, Tag.preProcessParsed(verdi));
     }
 
+    /**
+     * Lager en plassholdermerkelapp som setter inn en komponent som er allerede
+     * gjengivelse.
+     *
+     * <p>Denne versjonen er trygg for spillerkontrollert tekst fordi komponenten
+     * er gjengivert før innsetting og kan ikke inneholde MiniMessage-syntaks.
+     *
+     * @param navn merkelappens navn
+     * @param verdi komponenten som skal settes inn
+     * @return en TagResolver for denne plassholderen
+     */
     public static TagResolver plassholder(String navn, Component verdi) {
         return TagResolver.resolver(navn, Tag.selfClosingInserting(verdi));
     }
