@@ -32,11 +32,21 @@ tasks.test {
     testLogging { events("passed", "failed", "skipped") }
 }
 
+tasks.jar {
+    // Kun den skyggelagte jar-en brukes; unngå at jar og shadowJar skriver
+    // til samme filnavn i vilkårlig rekkefølge.
+    enabled = false
+}
+
 tasks.shadowJar {
     archiveClassifier.set("")
     // Uten dette dropper copy-tasken den andre META-INF/services/java.sql.Driver-filen
     // før mergeServiceFiles() rekker å slå dem sammen, og MySQL-driveren forsvinner.
-    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    // Avgrenset til service-filer så vi ikke mister Gradles duplikat-vern for andre
+    // overlappende ressurser (LICENSE, NOTICE, META-INF/maven/** osv.).
+    filesMatching("META-INF/services/**") {
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    }
     // Relokering hindrer kollisjon med andre plugins som shader de samme bibliotekene.
     relocate("com.zaxxer.hikari", "no.blokk.cosmetics.lib.hikari")
     relocate("org.sqlite", "no.blokk.cosmetics.lib.sqlite")
