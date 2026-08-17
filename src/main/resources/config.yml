@@ -1,0 +1,44 @@
+# BlokkCosmetics
+
+storage:
+  # SQLITE eller MYSQL
+  type: SQLITE
+  mysql:
+    host: localhost
+    port: 3306
+    database: blokkcosmetics
+    username: root
+    password: ""
+    pool-size: 6
+
+performance:
+  # Hvor ofte ambient-effekter tegnes. Lavere = jevnere, men dyrere.
+  ambient-interval-ticks: 5
+  # Hvor langt unna vanlig kosmetikk er synlig.
+  view-distance: 32
+  # Dodseffekter er sjeldne og kan sees lenger unna.
+  death-view-distance: 48
+  # Hardt tak per render, uansett hva cosmetics.yml sier.
+  max-particles-per-effect: 12
+  # Punkter per kilde-spiller per sekund. Uavhengig av antall seere.
+  max-particles-per-player-per-second: 80
+  # De naermeste seerne ser ambient. Hindrer at store slag blir kvadratisk dyre.
+  max-viewers-per-effect: 8
+  # Samme tak for treff- og dodseffekter. Cooldownen begrenser hvor ofte en
+  # burst tegnes, men ikke hvor mange som ser den - og det er antall seere som
+  # ganger opp pakkene i en klanfight. Hoyere enn ambient fordi bursts er korte.
+  max-viewers-per-burst: 16
+  # Andel partikler under combat. 1.0 = ingen demping.
+  combat-intensity: 0.35
+
+combat:
+  tag-duration-seconds: 10
+
+hit:
+  # Minste tid mellom to treffeffekter fra samme spiller.
+  cooldown-millis: 120
+
+worlds:
+  # BLACKLIST sperrer de oppforte verdenene, WHITELIST slipper kun dem gjennom.
+  mode: BLACKLIST
+  list: []
