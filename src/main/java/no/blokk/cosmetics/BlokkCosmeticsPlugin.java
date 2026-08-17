@@ -112,7 +112,25 @@ public final class BlokkCosmeticsPlugin extends JavaPlugin {
         return byggInnmat();
     }
 
+    /**
+     * Fanger alt som kan gå galt under oppbyggingen. Uten dette kunne en
+     * exception midt i {@code lastPaaNytt} etterlate pluginen aktivert uten
+     * lyttere og uten render-task, med bare et rått stakksport gjennom
+     * Brigadier som forklaring.
+     */
     private boolean byggInnmat() {
+        try {
+            return byggInnmatEllerKast();
+        } catch (Exception e) {
+            getLogger().log(Level.SEVERE, "BlokkCosmetics kunne ikke bygges opp. "
+                    + "Ingen lyttere og ingen render-task kjører: pluginen viser ingen "
+                    + "kosmetikk og lagrer ingen nye valg før en /kosmetikk reload "
+                    + "lykkes eller serveren startes på nytt.", e);
+            return false;
+        }
+    }
+
+    private boolean byggInnmatEllerKast() {
         config = PluginConfig.fra(getConfig());
         meldinger = Messages.last(this);
 
