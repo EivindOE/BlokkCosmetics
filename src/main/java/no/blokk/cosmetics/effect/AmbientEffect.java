@@ -78,6 +78,8 @@ public final class AmbientEffect implements CosmeticEffect {
         }
 
         double fase = k.tick() * 0.05;
+        // Fasen er konstant gjennom hele effekten, så dataen regnes ut én gang.
+        Object data = partikkel.data(fase);
         // Kun fotspor er retningsavhengige. De øvrige mønstrene er
         // rotasjonssymmetriske, så å rotere dem ville vært regnekraft uten effekt.
         boolean roter = moenster == Pattern.FOTSPOR;
@@ -96,7 +98,7 @@ public final class AmbientEffect implements CosmeticEffect {
             punkt.setX(k.origo().getX() + x);
             punkt.setY(k.origo().getY() + v.y());
             punkt.setZ(k.origo().getZ() + z);
-            partikkel.send(k.seere(), punkt, fase);
+            partikkel.send(k.seere(), punkt, data);
         }
     }
 }

@@ -78,12 +78,14 @@ public final class BurstEffect implements CosmeticEffect {
                 form, oensket, radius, ThreadLocalRandom.current());
 
         double fase = k.tick() * 0.05;
+        // Fasen er konstant gjennom hele effekten, så dataen regnes ut én gang.
+        Object data = partikkel.data(fase);
         Location punkt = k.origo().clone();
         for (Vec3 v : punkter) {
             punkt.setX(k.origo().getX() + v.x());
             punkt.setY(k.origo().getY() + v.y());
             punkt.setZ(k.origo().getZ() + v.z());
-            partikkel.send(k.seere(), punkt, fase);
+            partikkel.send(k.seere(), punkt, data);
         }
 
         if (lyd != null) {

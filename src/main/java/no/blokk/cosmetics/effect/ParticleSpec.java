@@ -32,9 +32,16 @@ public record ParticleSpec(
         double offsetZ,
         double fart) {
 
-    /** Sender ett punkt til alle seere. */
-    public void send(List<Player> seere, Location punkt, double fase) {
-        Object data = data(fase);
+    /**
+     * Sender ett punkt til alle seere.
+     *
+     * @param data ferdig utregnet partikkeldata fra {@link #data(double)}. Fasen
+     *             er konstant gjennom en render, så dataen regnes ut én gang per
+     *             effekt framfor én gang per punkt — ellers allokerte en
+     *             6-punkts DUST-kosmetikk seks like DustOptions og seks Color
+     *             per spiller per render.
+     */
+    public void send(List<Player> seere, Location punkt, Object data) {
         for (Player seer : seere) {
             seer.spawnParticle(partikkel, punkt, antallPerPunkt,
                     offsetX, offsetY, offsetZ, fart, data);
@@ -42,7 +49,7 @@ public record ParticleSpec(
     }
 
     /** Partikkeldata for gjeldende fase, eller null for partikler uten data. */
-    private Object data(double fase) {
+    public Object data(double fase) {
         if (partikkel == Particle.DUST) {
             return new Particle.DustOptions(farge(fase), stoerrelse);
         }
