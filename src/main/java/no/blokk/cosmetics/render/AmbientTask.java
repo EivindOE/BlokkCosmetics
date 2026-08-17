@@ -96,7 +96,7 @@ public final class AmbientTask implements Runnable {
                 if (!harLoggetFeil) {
                     harLoggetFeil = true;
                     logg.log(Level.WARNING, "Feil under rendering for "
-                            + spiller.getName() + ". Videre feil undertrykkes.", e);
+                            + spiller.getName() + ". Videre feil undertrykkes midlertidig.", e);
                 }
             }
         }
@@ -104,6 +104,9 @@ public final class AmbientTask implements Runnable {
         if (skalRevalidere) {
             combatTag.ryddUtloepte();
             sisteSted.keySet().removeIf(id -> Bukkit.getPlayer(id) == null);
+            // Slipp loggen løs igjen, slik at en vedvarende feil er synlig
+            // framfor å forsvinne etter den aller første forekomsten.
+            harLoggetFeil = false;
         }
     }
 
@@ -134,12 +137,13 @@ public final class AmbientTask implements Runnable {
         }
 
         Location naa = spiller.getLocation();
+        Location forrige = sisteSted.put(spiller.getUniqueId(), naa.clone());
+
         if (effekt instanceof AmbientEffect ambient
                 && ambient.moenster() == Pattern.FOTSPOR
-                && !harBevegetSeg(spiller, naa)) {
+                && !harBevegetSeg(spiller, forrige, naa)) {
             return;
         }
-        sisteSted.put(spiller.getUniqueId(), naa.clone());
 
         double intensitet = combatTag.erAktiv(spiller.getUniqueId())
                 ? config.ytelse().combatIntensitet()
@@ -164,9 +168,10 @@ public final class AmbientTask implements Runnable {
                 : config.ytelse().maksPunkterPerEffekt();
     }
 
-    private boolean harBevegetSeg(Player spiller, Location naa) {
-        Location forrige = sisteSted.get(spiller.getUniqueId());
+    private boolean harBevegetSeg(Player spiller, Location forrige, Location naa) {
         if (forrige == null || !forrige.getWorld().equals(naa.getWorld())) {
+            // Første render eller verdensbytte: ingen meningsfull forrige posisjon.
+            // Vi har allerede lagret gjeldende, så neste tick har noe å måle mot.
             return false;
         }
         return spiller.isOnGround()

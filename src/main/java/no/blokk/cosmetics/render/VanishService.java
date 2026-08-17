@@ -93,6 +93,10 @@ public final class VanishService {
                 kanSeMetode = null;
             }
         }
-        return seer.canSee(kilde);
+        // Uten API-et vet vi ikke hvem som har lov til å se en skjult spiller.
+        // Da skjuler vi kosmetikken for alle andre: å gjette feil her avslører
+        // posisjonen til en vanish'et moderator, og det er en langt verre feil
+        // enn at to moderatorer ikke ser hverandres partikler.
+        return false;
     }
 }
