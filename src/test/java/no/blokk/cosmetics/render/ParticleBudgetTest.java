@@ -46,8 +46,10 @@ class ParticleBudgetTest {
     @Test
     void fyllesAldriOverKapasitet() {
         ParticleBudget b = budsjett(10);
-        klokke.addAndGet(60_000L);
-        assertEquals(10, b.tillat(spiller, 50), "et minutt uten bruk gir ikke et minutts lager");
+        b.tillat(spiller, 10);        // oppretter bøtta og tømmer den
+        klokke.addAndGet(60_000L);    // et helt minutt uten bruk
+        assertEquals(10, b.tillat(spiller, 50),
+                "et minutt uten bruk gir ikke et minutts lager");
     }
 
     @Test
