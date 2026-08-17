@@ -6,6 +6,8 @@ plugins {
 group = "no.blokk"
 version = "1.0.0"
 
+val pluginVersion = version.toString()
+
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(25)
 }
@@ -60,6 +62,6 @@ tasks.build {
 
 tasks.processResources {
     filesMatching("paper-plugin.yml") {
-        expand("version" to project.version)
+        expand("version" to pluginVersion)
     }
 }
