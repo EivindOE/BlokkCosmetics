@@ -1,0 +1,26 @@
+name: BlokkCosmetics
+version: '${version}'
+main: no.blokk.cosmetics.BlokkCosmeticsPlugin
+api-version: '26.2'
+description: Kosmetiske partikkeleffekter for PvP
+authors: [ Blokk ]
+
+# Vi laster etter PremiumVanish hvis den finnes, men krever den ikke.
+dependencies:
+  server:
+    PremiumVanish:
+      load: BEFORE
+      required: false
+      join-classpath: false
+    SuperVanish:
+      load: BEFORE
+      required: false
+      join-classpath: false
+
+permissions:
+  blokkcosmetics.bruk:
+    description: Gir tilgang til /kosmetikk
+    default: true
+  blokkcosmetics.admin:
+    description: Gir tilgang til administrative kommandoer
+    default: op
