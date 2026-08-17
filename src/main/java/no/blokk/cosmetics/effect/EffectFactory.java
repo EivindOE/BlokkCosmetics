@@ -98,7 +98,10 @@ public final class EffectFactory {
             return fraEnum;
         }
 
-        throw new IllegalArgumentException("'" + navn + "' er ikke en kjent lyd");
+        throw new IllegalArgumentException(
+                "'" + navn + "' er ikke en kjent lyd. Bruk namespaced form, "
+                        + "f.eks. 'entity.wither.spawn' eller 'particle.soul_escape'. "
+                        + "ENUM_STIL fungerer bare for navn uten understrek inne i et ledd.");
     }
 
     private static Sound slaaOpp(String noekkel) {
