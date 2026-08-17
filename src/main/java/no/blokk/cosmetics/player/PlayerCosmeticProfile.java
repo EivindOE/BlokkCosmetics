@@ -75,6 +75,11 @@ public final class PlayerCosmeticProfile {
         return skitten;
     }
 
+    /** Marker profilen som endret igjen etter en mislykket skriving. */
+    public void merkSkitten() {
+        skitten = true;
+    }
+
     /** Bygger en lagringsrad og markerer profilen som ren. */
     public StoredProfile tilLagret(long naa) {
         skitten = false;

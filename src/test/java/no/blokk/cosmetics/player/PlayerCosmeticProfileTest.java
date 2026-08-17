@@ -124,4 +124,24 @@ class PlayerCosmeticProfileTest {
         PlayerCosmeticProfile etter = PlayerCosmeticProfile.fraLagret(foer.tilLagret(1L));
         assertEquals("death_lyn", etter.valg(CosmeticType.DEATH).orElseThrow());
     }
+
+    @Test
+    void merkSkittenGjoerProfilenSkittenIgjen() {
+        PlayerCosmeticProfile p = new PlayerCosmeticProfile(id);
+        p.velg(CosmeticType.AMBIENT, "a");
+        assertTrue(p.erSkitten());
+        p.tilLagret(1L);
+        assertFalse(p.erSkitten(), "tilLagret skal nullstille flagget");
+        p.merkSkitten();
+        assertTrue(p.erSkitten(), "merkSkitten skal markere profilen skitten igjen");
+    }
+
+    @Test
+    void merkSkittenPaaRenProfilMarkererSkittent() {
+        PlayerCosmeticProfile p = PlayerCosmeticProfile.fraLagret(
+                new StoredProfile(id, "a", null, null, false, 0L));
+        assertFalse(p.erSkitten(), "en nettopp lastet profil er ren");
+        p.merkSkitten();
+        assertTrue(p.erSkitten(), "merkSkitten skal gjøre en ren profil skitten");
+    }
 }

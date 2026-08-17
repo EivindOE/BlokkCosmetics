@@ -31,16 +31,25 @@ public final class ProfileManager {
     /** Laster en profil asynkront ved join. Feiler den, får spilleren en tom profil. */
     public void lastInn(UUID uuid) {
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
-            PlayerCosmeticProfile profil;
+            final PlayerCosmeticProfile lastet;
             try {
-                profil = lagring.last(uuid)
+                lastet = lagring.last(uuid)
                         .map(PlayerCosmeticProfile::fraLagret)
                         .orElseGet(() -> new PlayerCosmeticProfile(uuid));
             } catch (Exception e) {
                 logg.log(Level.WARNING, "Kunne ikke laste kosmetikkprofil for " + uuid, e);
-                profil = new PlayerCosmeticProfile(uuid);
+                cache.put(uuid, new PlayerCosmeticProfile(uuid));
+                return;
             }
-            cache.put(uuid, profil);
+            cache.compute(uuid, (id, eksisterende) -> {
+                // Render-løkka eller et valg kan ha rukket å opprette en profil før
+                // lastingen ble ferdig. Har spilleren endret noe, vinner det —
+                // ellers ville valget deres forsvunnet uten spor.
+                if (eksisterende != null && eksisterende.erSkitten()) {
+                    return eksisterende;
+                }
+                return lastet;
+            });
         });
     }
 
@@ -91,6 +100,14 @@ public final class ProfileManager {
             lagring.lagre(rad);
         } catch (Exception e) {
             logg.log(Level.WARNING, "Kunne ikke lagre kosmetikkprofil for " + rad.uuid(), e);
+            // tilLagret har allerede nullstilt flagget. Marker profilen skitten igjen
+            // slik at endringen forsøkes på nytt ved neste lagring framfor å gå tapt.
+            // Ved quit er profilen allerede fjernet fra cachen, og da er loggen alt
+            // vi har — spilleren er uansett borte.
+            PlayerCosmeticProfile profil = cache.get(rad.uuid());
+            if (profil != null) {
+                profil.merkSkitten();
+            }
         }
     }
 }
