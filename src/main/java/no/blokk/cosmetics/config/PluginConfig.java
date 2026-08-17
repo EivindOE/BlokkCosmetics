@@ -26,6 +26,7 @@ public record PluginConfig(
             int maksPunkterPerEffekt,
             int maksPunkterPerSekund,
             int maksSeerePerEffekt,
+            int maksSeerePerBurst,
             double combatIntensitet) {
 
         public double synsavstandKvadrert() {
@@ -46,6 +47,7 @@ public record PluginConfig(
                 Math.max(0, y.getInt("max-particles-per-effect", 12)),
                 Math.max(0, y.getInt("max-particles-per-player-per-second", 80)),
                 Math.max(1, y.getInt("max-viewers-per-effect", 8)),
+                Math.max(1, y.getInt("max-viewers-per-burst", 16)),
                 klem(y.getDouble("combat-intensity", 0.35), 0.0, 1.0));
 
         long combatTag = Math.max(0L,

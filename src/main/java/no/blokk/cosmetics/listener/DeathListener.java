@@ -64,7 +64,8 @@ public final class DeathListener implements Listener {
 
         Location origo = offer.getLocation().clone().add(0.0, 1.0, 0.0);
         List<Player> mottakere = seere.finnSeere(origo,
-                config.ytelse().doedsavstand(), drapsmann);
+                config.ytelse().doedsavstand(), drapsmann,
+                config.ytelse().maksSeerePerBurst());
 
         // Dødseffekter er sjeldne, så de får hele antallet fra config.
         effekt.spill(new EffectContext(origo, 0.0f, mottakere, 0L, 1.0, Integer.MAX_VALUE));

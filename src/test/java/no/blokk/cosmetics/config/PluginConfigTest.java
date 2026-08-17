@@ -29,6 +29,7 @@ class PluginConfigTest {
         assertEquals(12, c.ytelse().maksPunkterPerEffekt());
         assertEquals(80, c.ytelse().maksPunkterPerSekund());
         assertEquals(8, c.ytelse().maksSeerePerEffekt());
+        assertEquals(16, c.ytelse().maksSeerePerBurst());
         assertEquals(0.35, c.ytelse().combatIntensitet(), 1e-9);
         assertEquals(10_000L, c.combatTagMillis());
         assertEquals(120L, c.treffCooldownMillis());
@@ -44,6 +45,7 @@ class PluginConfigTest {
                   max-particles-per-effect: 8
                   max-particles-per-player-per-second: 60
                   max-viewers-per-effect: 4
+                  max-viewers-per-burst: 9
                   combat-intensity: 0.5
                 combat:
                   tag-duration-seconds: 15
@@ -53,6 +55,7 @@ class PluginConfigTest {
         assertEquals(10, c.ytelse().ambientIntervalTicks());
         assertEquals(24.0, c.ytelse().synsavstand(), 1e-9);
         assertEquals(4, c.ytelse().maksSeerePerEffekt());
+        assertEquals(9, c.ytelse().maksSeerePerBurst());
         assertEquals(0.5, c.ytelse().combatIntensitet(), 1e-9);
         assertEquals(15_000L, c.combatTagMillis());
         assertEquals(150L, c.treffCooldownMillis());
@@ -84,6 +87,8 @@ class PluginConfigTest {
     void seertakUnderEnLoeftesTilEn() {
         assertEquals(1, fra("performance:\n  max-viewers-per-effect: 0\n")
                 .ytelse().maksSeerePerEffekt());
+        assertEquals(1, fra("performance:\n  max-viewers-per-burst: -3\n")
+                .ytelse().maksSeerePerBurst());
     }
 
     @Test

@@ -53,28 +53,35 @@ public final class ViewerResolver {
     }
 
     /**
-     * Seere for en burst-effekt på et sted. Ingen seer-tak: treff og død er
-     * sjeldne nok til at de ikke trenger det, og en dødseffekt bør sees av alle
-     * som står rundt.
+     * Seere for en burst-effekt på et sted.
      *
-     * @param kilde spilleren effekten tilhører — inkluderes alltid, og avgjør
-     *              vanish-filtreringen
+     * <p>Taket gjelder også her. Cooldownen på treff begrenser hvor <em>ofte</em>
+     * en effekt tegnes, men den sier ingenting om seer-multiplikasjonen, som er
+     * hele poenget med taket: 15 punkter × 100 seere × 8 treff/s × 30 angripere
+     * er en helt annen størrelsesorden enn ambient-budsjettet. Taket er høyere
+     * enn ambient sitt fordi bursts er korte og sjeldnere.
+     *
+     * @param kilde spilleren effekten tilhører — inkluderes alltid og teller ikke
+     *              mot taket, og avgjør vanish-filtreringen
      */
-    public List<Player> finnSeere(Location origo, double avstand, Player kilde) {
+    public List<Player> finnSeere(Location origo, double avstand, Player kilde,
+                                  int maksSeere) {
         boolean skjult = kilde != null && vanish.erSkjult(kilde);
-        List<Player> ut = new ArrayList<>();
+        List<Kandidat> naere = new ArrayList<>();
+        Location buffer = new Location(null, 0.0, 0.0, 0.0);
 
         for (Player p : origo.getWorld().getNearbyPlayers(origo, avstand)) {
-            if (!oensker(p)) {
+            if (p.equals(kilde) || !oensker(p)) {
                 continue;
             }
             if (skjult && !vanish.kanSe(p, kilde)) {
                 continue;
             }
-            ut.add(p);
+            naere.add(new Kandidat(p, avstandKvadrert(p, origo, buffer)));
         }
 
-        if (kilde != null && kilde.isOnline() && !ut.contains(kilde)) {
+        List<Player> ut = naermeste(naere, maksSeere);
+        if (kilde != null && kilde.isOnline()) {
             ut.add(kilde);
         }
         return ut;

@@ -85,7 +85,8 @@ public final class CombatListener implements Listener {
         // Brystposisjon framfor føttene: det er der treffet oppleves.
         Location origo = offer.getLocation().clone().add(0.0, 1.0, 0.0);
         List<Player> mottakere = seere.finnSeere(origo,
-                config.ytelse().synsavstand(), angriper);
+                config.ytelse().synsavstand(), angriper,
+                config.ytelse().maksSeerePerBurst());
 
         effekt.spill(new EffectContext(origo, offer.getLocation().getYaw(), mottakere,
                 0L, 1.0, config.ytelse().maksPunkterPerEffekt() * 2));

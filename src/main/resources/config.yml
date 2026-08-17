@@ -24,6 +24,10 @@ performance:
   max-particles-per-player-per-second: 80
   # De naermeste seerne ser ambient. Hindrer at store slag blir kvadratisk dyre.
   max-viewers-per-effect: 8
+  # Samme tak for treff- og dodseffekter. Cooldownen begrenser hvor ofte en
+  # burst tegnes, men ikke hvor mange som ser den - og det er antall seere som
+  # ganger opp pakkene i en klanfight. Hoyere enn ambient fordi bursts er korte.
+  max-viewers-per-burst: 16
   # Andel partikler under combat. 1.0 = ingen demping.
   combat-intensity: 0.35
 
