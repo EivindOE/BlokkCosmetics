@@ -42,9 +42,11 @@ public final class CategoryMenu {
         int sider = Math.max(1, (alle.size() + PER_SIDE - 1) / PER_SIDE);
         int trygg = Math.max(0, Math.min(side, sider - 1));
 
+        CosmeticMenuHolder holder = new CosmeticMenuHolder(type, trygg);
         Inventory meny = Bukkit.createInventory(
-                new CosmeticMenuHolder(type, trygg), 54,
+                holder, 54,
                 meldinger.hent("gui.kategori-tittel-" + type.name().toLowerCase()));
+        holder.settBeholdning(meny);
 
         String valgt = profiler.hent(spiller.getUniqueId()).valg(type).orElse(null);
 

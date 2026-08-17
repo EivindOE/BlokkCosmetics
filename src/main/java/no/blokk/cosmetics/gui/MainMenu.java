@@ -25,9 +25,11 @@ public final class MainMenu {
     }
 
     public void aapne(Player spiller) {
+        CosmeticMenuHolder holder = new CosmeticMenuHolder(null, 0);
         Inventory meny = Bukkit.createInventory(
-                new CosmeticMenuHolder(null, 0), 27,
+                holder, 27,
                 meldinger.hent("gui.hovedmeny-tittel"));
+        holder.settBeholdning(meny);
 
         meny.setItem(SLOT_AMBIENT, knapp(Material.BLAZE_POWDER,
                 "gui.knapp-partikler", "gui.knapp-partikler-info"));

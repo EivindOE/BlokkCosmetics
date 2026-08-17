@@ -11,6 +11,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.InventoryHolder;
 
 /** Klikkhåndtering for begge menyene. */
@@ -65,6 +66,22 @@ public final class GuiListener implements Listener {
                     kategorimeny.aapne(spiller, holder.type(), holder.side() + 1);
             case CategoryMenu.SLOT_FJERN -> fjern(spiller, holder);
             default -> velg(spiller, holder, event.getSlot());
+        }
+    }
+
+    @EventHandler
+    public void paaDra(InventoryDragEvent event) {
+        if (!(event.getInventory().getHolder() instanceof CosmeticMenuHolder)) {
+            return;
+        }
+        // Rå slot-numre under toppbeholdningens størrelse ligger i menyen vår.
+        // Et drag utelukkende i spillerens egen beholdning skal fortsatt fungere.
+        int oevreStoerrelse = event.getView().getTopInventory().getSize();
+        for (int raaSlot : event.getRawSlots()) {
+            if (raaSlot < oevreStoerrelse) {
+                event.setCancelled(true);
+                return;
+            }
         }
     }
 
