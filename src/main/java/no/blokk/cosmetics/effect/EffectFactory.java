@@ -49,6 +49,14 @@ public final class EffectFactory {
                     "'" + p.partikkel() + "' er ikke en kjent partikkel");
         }
 
+        if ((partikkel == Particle.ITEM
+                || partikkel == Particle.BLOCK
+                || partikkel == Particle.FALLING_DUST)
+                && p.materiale() == null) {
+            throw new IllegalArgumentException(
+                    "partikkelen " + partikkel + " krever feltet 'material'");
+        }
+
         boolean regnbue = "rainbow".equalsIgnoreCase(p.farge());
         Integer fastFarge = (p.farge() == null || regnbue) ? null : ColorUtil.fraHex(p.farge());
         Integer tilFarge = p.tilFarge() == null ? null : ColorUtil.fraHex(p.tilFarge());
@@ -68,18 +76,33 @@ public final class EffectFactory {
     }
 
     /**
-     * Slår opp en lyd. Godtar både {@code ENTITY_WITHER_SPAWN} og
-     * {@code entity.wither.spawn}, siden begge skrivemåter er utbredt.
+     * Slår opp en lyd. Den navnerommede formen ({@code entity.wither.spawn})
+     * foretrekkes og fungerer alltid, også for nøkler med understrek inne i et
+     * segment (f.eks. {@code particle.soul_escape}). Faller tilbake på
+     * ENUM_STIL ({@code ENTITY_WITHER_SPAWN}), som er utbredt i eldre
+     * konfigurasjoner, men som ikke kan uttrykke sammensatte segmenter.
      */
     private static Sound lyd(String navn) {
         if (navn == null || navn.isBlank()) {
             return null;
         }
-        String noekkel = navn.trim().toLowerCase(Locale.ROOT).replace('_', '.');
-        Sound s = Registry.SOUNDS.get(NamespacedKey.minecraft(noekkel));
-        if (s == null) {
-            throw new IllegalArgumentException("'" + navn + "' er ikke en kjent lyd");
+        String reint = navn.trim().toLowerCase(Locale.ROOT);
+
+        Sound direkte = slaaOpp(reint);
+        if (direkte != null) {
+            return direkte;
         }
-        return s;
+
+        Sound fraEnum = slaaOpp(reint.replace('_', '.'));
+        if (fraEnum != null) {
+            return fraEnum;
+        }
+
+        throw new IllegalArgumentException("'" + navn + "' er ikke en kjent lyd");
+    }
+
+    private static Sound slaaOpp(String noekkel) {
+        NamespacedKey key = NamespacedKey.fromString(noekkel);
+        return key == null ? null : Registry.SOUNDS.get(key);
     }
 }
