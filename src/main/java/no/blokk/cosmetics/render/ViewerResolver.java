@@ -34,7 +34,8 @@ public final class ViewerResolver {
         Location origo = kilde.getLocation();
         // Rask sti: er kilden ikke vanish'et, spør vi aldri per seer.
         boolean skjult = vanish.erSkjult(kilde);
-        List<Player> naere = new ArrayList<>();
+        List<Kandidat> naere = new ArrayList<>();
+        Location buffer = new Location(null, 0.0, 0.0, 0.0);
 
         for (Player p : kilde.getWorld().getNearbyPlayers(origo, avstand)) {
             if (p.equals(kilde) || !oensker(p)) {
@@ -43,17 +44,12 @@ public final class ViewerResolver {
             if (skjult && !vanish.kanSe(p, kilde)) {
                 continue;
             }
-            naere.add(p);
+            naere.add(new Kandidat(p, avstandKvadrert(p, origo, buffer)));
         }
 
-        if (naere.size() > maksSeere) {
-            naere.sort(Comparator.comparingDouble(
-                    p -> p.getLocation().distanceSquared(origo)));
-            naere = new ArrayList<>(naere.subList(0, maksSeere));
-        }
-
-        naere.add(kilde);
-        return naere;
+        List<Player> ut = naermeste(naere, maksSeere);
+        ut.add(kilde);
+        return ut;
     }
 
     /**
@@ -82,6 +78,40 @@ public final class ViewerResolver {
             ut.add(kilde);
         }
         return ut;
+    }
+
+    /** En mulig seer og avstanden til origo, regnet ut nøyaktig én gang. */
+    private record Kandidat(Player spiller, double avstandKvadrert) {
+    }
+
+    /**
+     * Plukker de nærmeste og gir tilbake en liste vi kan legge kilden til i.
+     *
+     * <p>Avstanden er allerede regnet ut per kandidat.
+     * {@code Comparator.comparingDouble(p -> p.getLocation().distanceSquared(origo))}
+     * ville kalt nøkkeluttrekkeren på nytt for hver eneste sammenligning, og
+     * {@code getLocation()} allokerer en {@code Location} hver gang — med 100
+     * kandidater blir det rundt 1200 allokeringer per render per kilde.
+     */
+    private static List<Player> naermeste(List<Kandidat> kandidater, int maksSeere) {
+        if (kandidater.size() > maksSeere) {
+            kandidater.sort(Comparator.comparingDouble(Kandidat::avstandKvadrert));
+        }
+        int antall = Math.min(kandidater.size(), maksSeere);
+        List<Player> ut = new ArrayList<>(antall + 1);
+        for (int i = 0; i < antall; i++) {
+            ut.add(kandidater.get(i).spiller());
+        }
+        return ut;
+    }
+
+    /** Avstand uten å allokere: posisjonen leses inn i en gjenbrukt buffer. */
+    private static double avstandKvadrert(Player p, Location origo, Location buffer) {
+        p.getLocation(buffer);
+        double dx = buffer.getX() - origo.getX();
+        double dy = buffer.getY() - origo.getY();
+        double dz = buffer.getZ() - origo.getZ();
+        return dx * dx + dy * dy + dz * dz;
     }
 
     /** Vil denne spilleren i det hele tatt se andres kosmetikk? */
